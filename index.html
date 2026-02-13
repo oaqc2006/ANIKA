@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Si lees esto te quiero</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #f8edeb, #e8e8f8);
+  overflow: hidden;
+  text-align: center;
+  position: relative;
+}
+
+/* 💕 CORAZONES */
+.heart {
+  position: fixed;
+  bottom: -50px;
+  font-size: 20px;
+  animation: floatUp linear infinite;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+@keyframes floatUp {
+  from {
+    transform: translateY(0) scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: translateY(-110vh) scale(1.6);
+    opacity: 0;
+  }
+}
+
+h1 { font-size: 2.5rem; }
+
+button {
+  padding: 14px 40px;
+  font-size: 20px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+#yesBtn {
+  background: #cdb4db;
+  transition: transform 0.2s;
+}
+
+#noBtn {
+  background: #ffd6e0;
+  position: fixed;
+}
+
+.hidden {
+  display: none;
+}
+
+.popupImage {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  max-width: 300px;
+  border-radius: 15px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  z-index: 9999;
+  animation: pop 0.4s forwards;
+}
+
+@keyframes pop {
+  to { transform: translate(-50%, -50%) scale(1); }
+}
+
+.secondScreen {
+  position: absolute;
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+  max-width: 400px;
+  width: 90%;
+}
+
+.secondScreen img {
+  max-width: 100%;
+  border-radius: 10px;
+  margin-top: 15px;
+}
+</style>
+</head>
+<body>
+
+<div id="mainScreen">
+  <h1>¿Quieres ser mi San Valentín? ☺︎</h1>
+  <button id="yesBtn">Sí</button>
+</div>
+
+<button id="noBtn">No</button>
+
+<div id="finalScreen" class="hidden secondScreen">
+  <h2>Yo también te quiero 🧡🧡!!! (aunque no hayas dicho que sí a la primera)</h2>
+  <p id="finalMessage"></p>
+  <img id="finalImage">
+</div>
+
+<!-- 🎵 AUDIOS -->
+<audio id="backgroundMusic" src="background.mp3" loop></audio>
+<audio id="dramaticSound" src="Dramatic.mp3" preload="auto"></audio>
+<audio id="loveSound" src="Kids.mp3" preload="auto"></audio>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+
+const backgroundMusic = document.getElementById("backgroundMusic");
+const dramaticSound = document.getElementById("dramaticSound");
+const loveSound = document.getElementById("loveSound");
+
+const mainScreen = document.getElementById("mainScreen");
+const finalScreen = document.getElementById("finalScreen");
+const finalMessage = document.getElementById("finalMessage");
+const finalImage = document.getElementById("finalImage");
+
+let yesScale = 1;
+let moving = false;
+let musicStarted = false;
+
+const images = ["Perrotriste.jpg","Bobtriste.jpg","Emojitriste.jpg"];
+
+const moveInterval = 1000;
+const stopTime = 600;
+const maxIntentos = 5;
+
+let intentos = 0;
+let currentImage = 0;
+
+const mensajeRomantico =
+"No me salen las palabras para expresarte que te quiero. Cambiaste mi vida en el momento en que llegaste a ella y desde entonces solo ha ido a mejor. El amor y el cariño que te tengo van a más cada día y me hace muy feliz poder estar junto a ti tanto en los buenos como en los malos momentos. Muchas gracias por todo mi amor, mi vida, mi abububu. Eres la luz que necesitaba en mi vida.";
+
+const imagenFinal = "mochagif.gif";
+
+/* 🎵 INICIAR MÚSICA AL PRIMER CLICK */
+function startBackgroundMusic() {
+  if (!musicStarted) {
+    backgroundMusic.volume = 0.4;
+    backgroundMusic.play().catch(() => {});
+    musicStarted = true;
+  }
+}
+
+document.addEventListener("click", startBackgroundMusic, { once: true });
+
+/* 💕 CORAZONES */
+function createHeart() {
+  const heart = document.createElement("div");
+  heart.classList.add("heart");
+  heart.innerHTML = "🧡";
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+  heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 6000);
+}
+
+setInterval(createHeart, 300);
+
+/* Movimiento botón NO */
+function randomPosition() {
+  const maxX = window.innerWidth - noBtn.offsetWidth;
+  const maxY = window.innerHeight - noBtn.offsetHeight;
+  noBtn.style.left = Math.random() * maxX + "px";
+  noBtn.style.top = Math.random() * maxY + "px";
+}
+
+function moveButton() {
+  if (moving) return;
+  moving = true;
+  randomPosition();
+  setTimeout(() => moving = false, stopTime);
+}
+
+function growYesButton() {
+  if (yesScale < 8) {
+    yesScale += 0.4;
+    yesBtn.style.transform = `scale(${yesScale})`;
+  }
+}
+
+function showRotatingImage() {
+  const img = document.createElement("img");
+  img.src = images[currentImage];
+  img.classList.add("popupImage");
+  document.body.appendChild(img);
+  setTimeout(() => img.remove(), 3000);
+  currentImage = (currentImage + 1) % images.length;
+}
+
+setInterval(() => {
+  if (!moving) moveButton();
+}, moveInterval);
+
+noBtn.addEventListener("click", () => {
+  if (moving) return;
+
+  if (confirm("¿Segura? 🤨")) {
+    dramaticSound.currentTime = 0;
+    dramaticSound.play();
+
+    intentos++;
+    showRotatingImage();
+    moveButton();
+    growYesButton();
+
+    if (intentos >= maxIntentos) {
+      noBtn.style.display = "none";
+      alert("Va di que sí porfa porfa porfa 🥸🥹");
+    }
+  }
+});
+
+yesBtn.addEventListener("click", () => {
+  backgroundMusic.pause(); // ⛔ parar música fondo
+  loveSound.currentTime = 0;
+  loveSound.play();
+
+  mainScreen.classList.add("hidden");
+  noBtn.style.display = "none";
+  finalScreen.classList.remove("hidden");
+
+  finalMessage.textContent = mensajeRomantico;
+  finalImage.src = imagenFinal;
+});
+
+randomPosition();
+</script>
+</body>
+</html>
